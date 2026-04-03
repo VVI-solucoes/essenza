@@ -3,887 +3,204 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Essenza — Monte seu Pedido</title>
+<!-- ═══════════════════════════════════════════════════════════════
+  ESSENZA TEMPLATE — FORMULÁRIO DE ORÇAMENTO
+  Para personalizar: edite APENAS o bloco CONFIG abaixo.
+  Não mexa no restante do código a menos que saiba o que está fazendo.
+═══════════════════════════════════════════════════════════════ -->
+<script>
+// ╔═══════════════════════════════════════════════════════════╗
+// ║  CONFIG — EDITE AQUI PARA CADA CLIENTE                    ║
+// ╚═══════════════════════════════════════════════════════════╝
+const CONFIG = {
+  // ── MARCA ──
+  nomeMarca: "Essenza",
+  tagline: "Velas Aromáticas Artesanais",
+  whatsapp: "5511999999999", // número com DDI+DDD, sem espaços
+
+  // ── CORES (paleta do cliente) ──
+  cores: {
+    cream:     "#F5F0EB",
+    sand:      "#E8DFD5",
+    warmBeige: "#D4C4B0",
+    taupe:     "#B5A08E",
+    accent:    "#C9A96E",   // cor de destaque (botões, badges)
+    accentLt:  "#D4BC8B",
+    dark:      "#3A2E27",
+    espresso:  "#5C4A3D",
+    white:     "#FDFBF9",
+  },
+
+  // ── PRODUTOS (adicione/remova livremente) ──
+  produtos: [
+    { nome: "Lavanda Provençal",  desc: "Relaxante e delicada",       icon: "💜" },
+    { nome: "Vanilla Bourbon",    desc: "Aconchegante e envolvente",  icon: "🤎" },
+    { nome: "Flor de Algodão",    desc: "Suave e clean",              icon: "🤍" },
+    { nome: "Âmbar & Sândalo",    desc: "Sofisticada e marcante",     icon: "🧡" },
+    { nome: "Rosa & Peônia",      desc: "Romântica e floral",         icon: "🩷" },
+    { nome: "Capim Limão",        desc: "Fresca e energizante",       icon: "💚" },
+  ],
+
+  // ── TAMANHOS COM PREÇO (adicione/remova livremente) ──
+  tamanhos: [
+    { nome: "Mini",   dimensao: "5 cm",  peso: "50g",  preco: 29.90, barHeight: 24 },
+    { nome: "Média",  dimensao: "10 cm", peso: "120g", preco: 59.90, barHeight: 40, badge: "Popular" },
+    { nome: "Grande", dimensao: "15 cm", peso: "200g", preco: 89.90, barHeight: 56 },
+  ],
+
+  // ── OCASIÕES (adicione/remova livremente) ──
+  ocasioes: [
+    { nome: "Chá de Bebê",  desc: "Doçura para a chegada",      icon: "👶" },
+    { nome: "Aniversário",  desc: "Celebre com aroma",           icon: "🎂" },
+    { nome: "Casamento",    desc: "Lembrança inesquecível",      icon: "💍" },
+    { nome: "Nascimento",   desc: "Bem-vindo ao mundo",          icon: "🌟" },
+    { nome: "Corporativo",  desc: "Presente empresarial",        icon: "🏢" },
+    { nome: "Outro",        desc: "Me conte mais sobre",         icon: "✨" },
+  ],
+
+  // ── TEXTOS PERSONALIZÁVEIS ──
+  textos: {
+    stepProduto:   "Qual fragrância combina com o seu momento?",
+    hintProduto:   "Escolha o aroma que mais encanta você.",
+    stepTamanho:   "Qual tamanho ideal?",
+    hintTamanho:   "Cada tamanho tem seu charme — e seu preço especial.",
+    stepQtd:       "Quantas unidades?",
+    hintQtd:       "Ajuste a quantidade ideal para o seu evento.",
+    stepOcasiao:   "Para qual ocasião especial?",
+    hintOcasiao:   "Personalizamos o carinho para cada momento.",
+    stepDados:     "Quase lá! Como te encontramos?",
+    hintDados:     "Preencha para enviarmos seu orçamento.",
+    finalTitulo:   "Seu pedido está pronto!",
+    finalSubtitulo:"Confira o resumo e envie via WhatsApp para finalizarmos juntas.",
+  },
+};
+</script>
+<title id="pageTitle"></title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --cream: #F5F0EB;
-    --sand: #E8DFD5;
-    --warm-beige: #D4C4B0;
-    --taupe: #B5A08E;
-    --mocha: #8C7566;
-    --espresso: #5C4A3D;
-    --dark: #3A2E27;
-    --gold: #C9A96E;
-    --gold-light: #D4BC8B;
-    --white: #FDFBF9;
-    --shadow: rgba(92, 74, 61, 0.08);
-    --shadow-md: rgba(92, 74, 61, 0.12);
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    font-family: 'Jost', sans-serif;
-    background: var(--cream);
-    color: var(--espresso);
-    min-height: 100vh;
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    opacity: 0.025;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 9999;
-  }
-
-  .container {
-    max-width: 480px;
-    margin: 0 auto;
-    min-height: 100vh;
-    position: relative;
-  }
-
-  .header {
-    text-align: center;
-    padding: 48px 24px 32px;
-    position: relative;
-  }
-
-  .header::after {
-    content: '';
-    display: block;
-    width: 40px;
-    height: 1px;
-    background: var(--gold);
-    margin: 0 auto;
-    margin-top: 24px;
-  }
-
-  .brand-icon {
-    width: 48px;
-    height: 48px;
-    margin: 0 auto 20px;
-    opacity: 0.7;
-  }
-
-  .brand-icon svg { width: 100%; height: 100%; }
-
-  .brand-name {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 36px;
-    font-weight: 300;
-    letter-spacing: 8px;
-    text-transform: uppercase;
-    color: var(--dark);
-    margin-bottom: 6px;
-  }
-
-  .brand-tagline {
-    font-size: 11px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--taupe);
-    font-weight: 300;
-  }
-
-  .progress-wrap {
-    padding: 0 32px;
-    margin-bottom: 36px;
-  }
-
-  .progress-bar {
-    height: 2px;
-    background: var(--sand);
-    border-radius: 1px;
-    overflow: hidden;
-  }
-
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--gold), var(--gold-light));
-    border-radius: 1px;
-    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    width: 0%;
-  }
-
-  .progress-label {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 10px;
-    font-size: 10px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--taupe);
-    font-weight: 400;
-  }
-
-  .step {
-    padding: 0 28px 40px;
-    display: none;
-    animation: fadeUp 0.5s ease forwards;
-  }
-
-  .step.active { display: block; }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .step-number {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 11px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--warm-beige);
-    margin-bottom: 12px;
-    display: block;
-  }
-
-  .step-question {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 24px;
-    font-weight: 400;
-    color: var(--dark);
-    margin-bottom: 6px;
-    line-height: 1.3;
-  }
-
-  .step-hint {
-    font-size: 13px;
-    color: var(--taupe);
-    margin-bottom: 28px;
-    font-weight: 300;
-    line-height: 1.5;
-  }
-
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .option-card {
-    background: var(--white);
-    border: 1.5px solid transparent;
-    border-radius: 12px;
-    padding: 18px 20px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .option-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 12px;
-    border: 1.5px solid var(--sand);
-    transition: border-color 0.3s ease;
-  }
-
-  .option-card:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 20px var(--shadow);
-  }
-
-  .option-card:hover::before { border-color: var(--warm-beige); }
-
-  .option-card.selected {
-    background: linear-gradient(135deg, var(--white), #FAF6F1);
-    box-shadow: 0 4px 24px var(--shadow-md);
-  }
-
-  .option-card.selected::before { border-color: var(--gold); }
-
-  .option-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--cream);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 18px;
-    transition: all 0.3s ease;
-  }
-
-  .option-card.selected .option-icon {
-    background: linear-gradient(135deg, var(--gold), var(--gold-light));
-  }
-
-  .option-card.selected .option-icon span {
-    filter: brightness(0) invert(1);
-  }
-
-  .option-info { flex: 1; min-width: 0; }
-
-  .option-label {
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--espresso);
-    letter-spacing: 0.3px;
-  }
-
-  .option-desc {
-    font-size: 11.5px;
-    color: var(--taupe);
-    font-weight: 300;
-    margin-top: 2px;
-  }
-
-  .option-check {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 1.5px solid var(--sand);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-    margin-left: 8px;
-  }
-
-  .option-card.selected .option-check {
-    background: var(--gold);
-    border-color: var(--gold);
-  }
-
-  .option-card.selected .option-check::after {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: white;
-  }
-
-  /* ─── SIZE CARDS ─── */
-  .size-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
-  }
-
-  .size-card {
-    background: var(--white);
-    border-radius: 14px;
-    padding: 20px 12px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-align: center;
-    position: relative;
-    border: 1.5px solid var(--sand);
-  }
-
-  .size-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 24px var(--shadow);
-    border-color: var(--warm-beige);
-  }
-
-  .size-card.selected {
-    border-color: var(--gold);
-    background: linear-gradient(135deg, var(--white), #FAF6F1);
-    box-shadow: 0 6px 28px var(--shadow-md);
-  }
-
-  .size-candle {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    height: 64px;
-    margin-bottom: 14px;
-  }
-
-  .size-candle-bar {
-    width: 20px;
-    background: linear-gradient(to top, var(--warm-beige), var(--sand));
-    border-radius: 4px 4px 2px 2px;
-    position: relative;
-    transition: all 0.3s ease;
-  }
-
-  .size-card.selected .size-candle-bar {
-    background: linear-gradient(to top, var(--gold), var(--gold-light));
-  }
-
-  .size-candle-bar::before {
-    content: '';
-    position: absolute;
-    top: -6px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 4px;
-    height: 8px;
-    background: radial-gradient(ellipse at center, #F0C040 0%, transparent 70%);
-    border-radius: 50% 50% 20% 20%;
-  }
-
-  .size-name {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--dark);
-    margin-bottom: 2px;
-  }
-
-  .size-dimension {
-    font-size: 11px;
-    color: var(--taupe);
-    font-weight: 300;
-    margin-bottom: 4px;
-    letter-spacing: 0.5px;
-  }
-
-  .size-weight {
-    font-size: 10px;
-    color: var(--warm-beige);
-    font-weight: 300;
-    margin-bottom: 10px;
-  }
-
-  .size-price {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--gold);
-  }
-
-  .size-badge {
-    position: absolute;
-    top: -8px;
-    right: -4px;
-    background: var(--gold);
-    color: white;
-    font-size: 8px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    padding: 3px 10px;
-    border-radius: 20px;
-    font-weight: 500;
-  }
-
-  /* ─── QUANTITY ─── */
-  .qty-selector {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    margin: 32px 0;
-  }
-
-  .qty-btn {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 1.5px solid var(--sand);
-    background: var(--white);
-    font-size: 20px;
-    color: var(--espresso);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    font-family: 'Jost', sans-serif;
-  }
-
-  .qty-btn:hover {
-    border-color: var(--gold);
-    background: #FAF6F1;
-  }
-
-  .qty-btn:active { transform: scale(0.95); }
-
-  .qty-display {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 48px;
-    font-weight: 300;
-    color: var(--dark);
-    min-width: 64px;
-    text-align: center;
-    line-height: 1;
-    transition: transform 0.15s ease;
-  }
-
-  .qty-unit {
-    display: block;
-    font-family: 'Jost', sans-serif;
-    font-size: 10px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--taupe);
-    margin-top: 4px;
-  }
-
-  .subtotal-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--white);
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin-top: 8px;
-    border: 1px solid var(--sand);
-  }
-
-  .subtotal-label {
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--taupe);
-    font-weight: 400;
-  }
-
-  .subtotal-value {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 24px;
-    font-weight: 500;
-    color: var(--dark);
-  }
-
-  /* ─── INPUTS ─── */
-  .text-input {
-    width: 100%;
-    border: 1.5px solid var(--sand);
-    border-radius: 12px;
-    padding: 16px 20px;
-    font-family: 'Jost', sans-serif;
-    font-size: 14px;
-    color: var(--espresso);
-    background: var(--white);
-    outline: none;
-    transition: border-color 0.3s ease;
-    font-weight: 300;
-  }
-
-  .text-input::placeholder { color: var(--warm-beige); }
-  .text-input:focus { border-color: var(--gold); }
-
-  textarea.text-input {
-    resize: none;
-    min-height: 100px;
-    line-height: 1.6;
-  }
-
-  .input-group { margin-bottom: 16px; }
-
-  .input-label {
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--taupe);
-    margin-bottom: 8px;
-    display: block;
-    font-weight: 400;
-  }
-
-  /* ─── NAV ─── */
-  .nav-wrap {
-    padding: 0 28px 40px;
-    display: flex;
-    gap: 12px;
-  }
-
-  .btn {
-    flex: 1;
-    padding: 16px 24px;
-    border-radius: 60px;
-    font-family: 'Jost', sans-serif;
-    font-size: 12px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border: none;
-    font-weight: 400;
-  }
-
-  .btn-back {
-    background: transparent;
-    color: var(--taupe);
-    border: 1.5px solid var(--sand);
-    flex: 0.4;
-  }
-
-  .btn-back:hover { border-color: var(--warm-beige); color: var(--espresso); }
-
-  .btn-next {
-    background: var(--espresso);
-    color: var(--cream);
-    box-shadow: 0 4px 16px rgba(92, 74, 61, 0.2);
-  }
-
-  .btn-next:hover {
-    background: var(--dark);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 24px rgba(92, 74, 61, 0.25);
-  }
-
-  .btn-next:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-  }
-
-  .btn-whatsapp {
-    background: #25D366;
-    color: white;
-    box-shadow: 0 4px 16px rgba(37, 211, 102, 0.25);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    flex: 1;
-  }
-
-  .btn-whatsapp:hover { background: #22c55e; transform: translateY(-1px); }
-
-  /* ─── SUMMARY ─── */
-  .summary-card {
-    background: var(--white);
-    border-radius: 16px;
-    padding: 28px 24px;
-    margin-bottom: 24px;
-    box-shadow: 0 2px 16px var(--shadow);
-  }
-
-  .summary-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 13px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--taupe);
-    margin-bottom: 20px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--sand);
-  }
-
-  .summary-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 10px 0;
-  }
-
-  .summary-row + .summary-row { border-top: 1px solid #F0EBE5; }
-
-  .summary-key {
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--taupe);
-    font-weight: 400;
-  }
-
-  .summary-value {
-    font-size: 14px;
-    color: var(--dark);
-    text-align: right;
-    font-weight: 400;
-    max-width: 60%;
-  }
-
-  .summary-total {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1.5px solid var(--gold-light);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .summary-total-label {
-    font-size: 12px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--espresso);
-    font-weight: 500;
-  }
-
-  .summary-total-value {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 28px;
-    font-weight: 600;
-    color: var(--gold);
-  }
-
-  .final-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--gold), var(--gold-light));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 24px;
-    font-size: 28px;
-  }
-
-  .final-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 28px;
-    font-weight: 400;
-    color: var(--dark);
-    text-align: center;
-    margin-bottom: 8px;
-  }
-
-  .final-subtitle {
-    font-size: 13px;
-    color: var(--taupe);
-    text-align: center;
-    font-weight: 300;
-    margin-bottom: 32px;
-    line-height: 1.5;
-  }
-
-  @media (max-width: 480px) {
-    .header { padding: 36px 20px 24px; }
-    .brand-name { font-size: 28px; letter-spacing: 6px; }
-    .step { padding: 0 20px 32px; }
-    .nav-wrap { padding: 0 20px 32px; }
-    .step-question { font-size: 21px; }
-    .size-grid { gap: 8px; }
-    .size-card { padding: 16px 8px; }
-  }
-
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--warm-beige); border-radius: 2px; }
+    --cream: var(--c-cream);
+    --sand: var(--c-sand);
+    --warm-beige: var(--c-warmBeige);
+    --taupe: var(--c-taupe);
+    --accent: var(--c-accent);
+    --accent-lt: var(--c-accentLt);
+    --dark: var(--c-dark);
+    --espresso: var(--c-espresso);
+    --white: var(--c-white);
+    --shadow: rgba(92,74,61,0.08);
+    --shadow-md: rgba(92,74,61,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--espresso);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  body::before{content:'';position:fixed;inset:0;opacity:0.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+  .container{max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+  .header{text-align:center;padding:48px 24px 32px}
+  .header::after{content:'';display:block;width:40px;height:1px;background:var(--accent);margin:24px auto 0}
+  .brand-icon{width:48px;height:48px;margin:0 auto 20px;opacity:.7}
+  .brand-icon svg{width:100%;height:100%}
+  .brand-name{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;letter-spacing:8px;text-transform:uppercase;color:var(--dark);margin-bottom:6px}
+  .brand-tagline{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--taupe);font-weight:300}
+  .progress-wrap{padding:0 32px;margin-bottom:36px}
+  .progress-bar{height:2px;background:var(--sand);border-radius:1px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-lt));border-radius:1px;transition:width .6s cubic-bezier(.22,1,.36,1);width:0%}
+  .progress-label{display:flex;justify-content:space-between;margin-top:10px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--taupe);font-weight:400}
+  .step{padding:0 28px 40px;display:none;animation:fadeUp .5s ease forwards}
+  .step.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .step-number{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--warm-beige);margin-bottom:12px;display:block}
+  .step-question{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;color:var(--dark);margin-bottom:6px;line-height:1.3}
+  .step-hint{font-size:13px;color:var(--taupe);margin-bottom:28px;font-weight:300;line-height:1.5}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .option-card{background:var(--white);border:1.5px solid var(--sand);border-radius:12px;padding:18px 20px;cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:16px}
+  .option-card:hover{transform:translateY(-1px);box-shadow:0 4px 20px var(--shadow);border-color:var(--warm-beige)}
+  .option-card.selected{background:linear-gradient(135deg,var(--white),#FAF6F1);box-shadow:0 4px 24px var(--shadow-md);border-color:var(--accent)}
+  .option-icon{width:40px;height:40px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;transition:all .3s}
+  .option-card.selected .option-icon{background:linear-gradient(135deg,var(--accent),var(--accent-lt))}
+  .option-card.selected .option-icon span{filter:brightness(0) invert(1)}
+  .option-info{flex:1;min-width:0}
+  .option-label{font-size:14px;font-weight:400;color:var(--espresso);letter-spacing:.3px}
+  .option-desc{font-size:11.5px;color:var(--taupe);font-weight:300;margin-top:2px}
+  .option-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--sand);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s;margin-left:auto}
+  .option-card.selected .option-check{background:var(--accent);border-color:var(--accent)}
+  .option-card.selected .option-check::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff}
+  .size-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px}
+  .size-card{background:var(--white);border-radius:14px;padding:20px 12px;cursor:pointer;transition:all .3s;text-align:center;position:relative;border:1.5px solid var(--sand)}
+  .size-card:hover{transform:translateY(-2px);box-shadow:0 6px 24px var(--shadow);border-color:var(--warm-beige)}
+  .size-card.selected{border-color:var(--accent);background:linear-gradient(135deg,var(--white),#FAF6F1);box-shadow:0 6px 28px var(--shadow-md)}
+  .size-candle{display:flex;align-items:flex-end;justify-content:center;height:64px;margin-bottom:14px}
+  .size-candle-bar{width:20px;background:linear-gradient(to top,var(--warm-beige),var(--sand));border-radius:4px 4px 2px 2px;position:relative;transition:all .3s}
+  .size-card.selected .size-candle-bar{background:linear-gradient(to top,var(--accent),var(--accent-lt))}
+  .size-candle-bar::before{content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:4px;height:8px;background:radial-gradient(ellipse at center,#F0C040 0%,transparent 70%);border-radius:50% 50% 20% 20%}
+  .size-name{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:500;color:var(--dark);margin-bottom:2px}
+  .size-dimension{font-size:11px;color:var(--taupe);font-weight:300;margin-bottom:4px}
+  .size-weight{font-size:10px;color:var(--warm-beige);font-weight:300;margin-bottom:10px}
+  .size-price{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--accent)}
+  .size-badge{position:absolute;top:-8px;right:-4px;background:var(--accent);color:#fff;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;font-weight:500}
+  .qty-selector{display:flex;align-items:center;justify-content:center;gap:24px;margin:32px 0}
+  .qty-btn{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--sand);background:var(--white);font-size:20px;color:var(--espresso);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-family:'Jost',sans-serif}
+  .qty-btn:hover{border-color:var(--accent);background:#FAF6F1}
+  .qty-btn:active{transform:scale(.95)}
+  .qty-display{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--dark);min-width:64px;text-align:center;line-height:1;transition:transform .15s}
+  .qty-unit{display:block;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--taupe);margin-top:4px}
+  .subtotal-bar{display:flex;justify-content:space-between;align-items:center;background:var(--white);border-radius:12px;padding:16px 20px;margin-top:8px;border:1px solid var(--sand)}
+  .subtotal-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--taupe);font-weight:400}
+  .subtotal-value{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;color:var(--dark)}
+  .text-input{width:100%;border:1.5px solid var(--sand);border-radius:12px;padding:16px 20px;font-family:'Jost',sans-serif;font-size:14px;color:var(--espresso);background:var(--white);outline:none;transition:border-color .3s;font-weight:300}
+  .text-input::placeholder{color:var(--warm-beige)}
+  .text-input:focus{border-color:var(--accent)}
+  textarea.text-input{resize:none;min-height:100px;line-height:1.6}
+  .input-group{margin-bottom:16px}
+  .input-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--taupe);margin-bottom:8px;display:block;font-weight:400}
+  .nav-wrap{padding:0 28px 40px;display:flex;gap:12px}
+  .btn{flex:1;padding:16px 24px;border-radius:60px;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .3s;border:none;font-weight:400}
+  .btn-back{background:transparent;color:var(--taupe);border:1.5px solid var(--sand);flex:.4}
+  .btn-back:hover{border-color:var(--warm-beige);color:var(--espresso)}
+  .btn-next{background:var(--espresso);color:var(--cream);box-shadow:0 4px 16px rgba(92,74,61,.2)}
+  .btn-next:hover{background:var(--dark);transform:translateY(-1px);box-shadow:0 6px 24px rgba(92,74,61,.25)}
+  .btn-next:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-whatsapp{background:#25D366;color:#fff;box-shadow:0 4px 16px rgba(37,211,102,.25);display:flex;align-items:center;justify-content:center;gap:8px;flex:1}
+  .btn-whatsapp:hover{background:#22c55e;transform:translateY(-1px)}
+  .summary-card{background:var(--white);border-radius:16px;padding:28px 24px;margin-bottom:24px;box-shadow:0 2px 16px var(--shadow)}
+  .summary-title{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--taupe);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--sand)}
+  .summary-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0}
+  .summary-row+.summary-row{border-top:1px solid #F0EBE5}
+  .summary-key{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--taupe);font-weight:400}
+  .summary-value{font-size:14px;color:var(--dark);text-align:right;font-weight:400;max-width:60%}
+  .summary-total{margin-top:16px;padding-top:16px;border-top:1.5px solid var(--accent-lt);display:flex;justify-content:space-between;align-items:center}
+  .summary-total-label{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--espresso);font-weight:500}
+  .summary-total-value{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--accent)}
+  .final-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-lt));display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:28px}
+  .final-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;color:var(--dark);text-align:center;margin-bottom:8px}
+  .final-subtitle{font-size:13px;color:var(--taupe);text-align:center;font-weight:300;margin-bottom:32px;line-height:1.5}
+  @media(max-width:480px){.header{padding:36px 20px 24px}.brand-name{font-size:28px;letter-spacing:6px}.step{padding:0 20px 32px}.nav-wrap{padding:0 20px 32px}.step-question{font-size:21px}.size-grid{gap:8px}.size-card{padding:16px 8px}}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--warm-beige);border-radius:2px}
 </style>
 </head>
 <body>
-
 <div class="container">
-
   <div class="header">
     <div class="brand-icon">
       <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="24" cy="36" rx="12" ry="10" stroke="#8C7566" stroke-width="1.2" fill="none"/>
-        <path d="M18 36 C18 30, 24 18, 24 12 C24 18, 30 30, 30 36" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.6"/>
+        <path d="M18 36 C18 30, 24 18, 24 12 C24 18, 30 30, 30 36" stroke="currentColor" stroke-width="1" fill="none" opacity="0.6" class="icon-accent"/>
         <line x1="24" y1="12" x2="24" y2="6" stroke="#B5A08E" stroke-width="0.8" opacity="0.5"/>
-        <path d="M22 8 C23 6, 25 6, 26 8" stroke="#C9A96E" stroke-width="0.8" fill="none" opacity="0.4"/>
+        <path d="M22 8 C23 6, 25 6, 26 8" stroke="currentColor" stroke-width="0.8" fill="none" opacity="0.4" class="icon-accent"/>
       </svg>
     </div>
-    <h1 class="brand-name">Essenza</h1>
-    <p class="brand-tagline">Velas Aromáticas Artesanais</p>
+    <h1 class="brand-name" id="brandName"></h1>
+    <p class="brand-tagline" id="brandTagline"></p>
   </div>
-
   <div class="progress-wrap">
     <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="progress-label">
-      <span id="stepLabel">Início</span>
-      <span id="stepCount">1 de 5</span>
-    </div>
+    <div class="progress-label"><span id="stepLabel">Início</span><span id="stepCount">1 de 5</span></div>
   </div>
-
-  <!-- STEP 1: FRAGRÂNCIA -->
-  <div class="step active" id="step1">
-    <span class="step-number">Passo 01</span>
-    <h2 class="step-question">Qual fragrância combina com o seu momento?</h2>
-    <p class="step-hint">Escolha o aroma que mais encanta você.</p>
-    <div class="options" id="candle-options">
-      <div class="option-card" data-value="Lavanda Provençal" onclick="selectOption(this, 'candle')">
-        <div class="option-icon"><span>💜</span></div>
-        <div class="option-info"><div class="option-label">Lavanda Provençal</div><div class="option-desc">Relaxante e delicada</div></div>
-        <div class="option-check"></div>
-      </div>
-      <div class="option-card" data-value="Vanilla Bourbon" onclick="selectOption(this, 'candle')">
-        <div class="option-icon"><span>🤎</span></div>
-        <div class="option-info"><div class="option-label">Vanilla Bourbon</div><div class="option-desc">Aconchegante e envolvente</div></div>
-        <div class="option-check"></div>
-      </div>
-      <div class="option-card" data-value="Flor de Algodão" onclick="selectOption(this, 'candle')">
-        <div class="option-icon"><span>🤍</span></div>
-        <div class="option-info"><div class="option-label">Flor de Algodão</div><div class="option-desc">Suave e clean</div></div>
-        <div class="option-check"></div>
-      </div>
-      <div class="option-card" data-value="Âmbar & Sândalo" onclick="selectOption(this, 'candle')">
-        <div class="option-icon"><span>🧡</span></div>
-        <div class="option-info"><div class="option-label">Âmbar & Sândalo</div><div class="option-desc">Sofisticada e marcante</div></div>
-        <div class="option-check"></div>
-      </div>
-      <div class="option-card" data-value="Rosa & Peônia" onclick="selectOption(this, 'candle')">
-        <div class="option-icon"><span>🩷</span></div>
-        <div class="option-info"><div class="option-label">Rosa & Peônia</div><div class="option-desc">Romântica e floral</div></div>
-        <div class="option-check"></div>
-      </div>
-      <div class="option-card" data-value="Capim Limão" onclick="selectOption(this, 'candle')">
-        <div class="option-icon"><span>💚</span></div>
-        <div class="option-info"><div class="option-label">Capim Limão</div><div class="option-desc">Fresca e energizante</div></div>
-        <div class="option-check"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- STEP 2: TAMANHO COM PREÇO -->
-  <div class="step" id="step2">
-    <span class="step-number">Passo 02</span>
-    <h2 class="step-question">Qual tamanho ideal?</h2>
-    <p class="step-hint">Cada tamanho tem seu charme — e seu preço especial.</p>
-    <div class="size-grid" id="size-options">
-      <div class="size-card" data-value="Mini" data-price="29.90" onclick="selectSize(this)">
-        <div class="size-candle"><div class="size-candle-bar" style="height:24px"></div></div>
-        <div class="size-name">Mini</div>
-        <div class="size-dimension">5 cm</div>
-        <div class="size-weight">50g</div>
-        <div class="size-price">R$29,90</div>
-      </div>
-      <div class="size-card" data-value="Média" data-price="59.90" onclick="selectSize(this)">
-        <div class="size-badge">Popular</div>
-        <div class="size-candle"><div class="size-candle-bar" style="height:40px"></div></div>
-        <div class="size-name">Média</div>
-        <div class="size-dimension">10 cm</div>
-        <div class="size-weight">120g</div>
-        <div class="size-price">R$59,90</div>
-      </div>
-      <div class="size-card" data-value="Grande" data-price="89.90" onclick="selectSize(this)">
-        <div class="size-candle"><div class="size-candle-bar" style="height:56px"></div></div>
-        <div class="size-name">Grande</div>
-        <div class="size-dimension">15 cm</div>
-        <div class="size-weight">200g</div>
-        <div class="size-price">R$89,90</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- STEP 3: QUANTIDADE + SUBTOTAL -->
-  <div class="step" id="step3">
-    <span class="step-number">Passo 03</span>
-    <h2 class="step-question">Quantas unidades?</h2>
-    <p class="step-hint">Ajuste a quantidade ideal para o seu evento.</p>
-    <div class="qty-selector">
-      <button class="qty-btn" onclick="changeQty(-1)">−</button>
-      <div>
-        <div class="qty-display" id="qtyDisplay">1</div>
-        <span class="qty-unit">unidades</span>
-      </div>
-      <button class="qty-btn" onclick="changeQty(1)">+</button>
-    </div>
-    <div class="subtotal-bar">
-      <span class="subtotal-label">Subtotal estimado</span>
-      <span class="subtotal-value" id="subtotalDisplay">R$ 0,00</span>
-    </div>
-  </div>
-
-  <!-- STEP 4: OCASIÃO -->
-  <div class="step" id="step4">
-    <span class="step-number">Passo 04</span>
-    <h2 class="step-question">Para qual ocasião especial?</h2>
-    <p class="step-hint">Personalizamos o carinho para cada momento.</p>
-    <div class="options" id="event-options">
-      <div class="option-card" data-value="Chá de Bebê" onclick="selectOption(this, 'event')">
-        <div class="option-icon"><span>👶</span></div>
-        <div class="option-info"><div class="option-label">Chá de Bebê</div><div class="option-desc">Doçura para a chegada</div></div>
-        <div class="option-check"></div>
-      </div>
-      <div class="option-card" data-value="Aniversário" onclick="selectOption(this, 'event')">
-        <div class="option-icon"><span>🎂</span></div>
-        <div class="option-info"><div class="option-label">Aniversário</div><div class="option-desc">Celebre com aroma</div></div>
-        <div class="option-check"></div>
-      </div>
-      <div class="option-card" data-value="Casamento" onclick="selectOption(this, 'event')">
-        <div class="option-icon"><span>💍</span></div>
-        <div class="option-info"><div class="option-label">Casamento</div><div class="option-desc">Lembrança inesquecível</div></div>
-        <div class="option-check"></div>
-      </div>
-      <div class="option-card" data-value="Nascimento" onclick="selectOption(this, 'event')">
-        <div class="option-icon"><span>🌟</span></div>
-        <div class="option-info"><div class="option-label">Nascimento</div><div class="option-desc">Bem-vindo ao mundo</div></div>
-        <div class="option-check"></div>
-      </div>
-      <div class="option-card" data-value="Corporativo" onclick="selectOption(this, 'event')">
-        <div class="option-icon"><span>🏢</span></div>
-        <div class="option-info"><div class="option-label">Corporativo</div><div class="option-desc">Presente empresarial</div></div>
-        <div class="option-check"></div>
-      </div>
-      <div class="option-card" data-value="Outro" onclick="selectOption(this, 'event')">
-        <div class="option-icon"><span>✨</span></div>
-        <div class="option-info"><div class="option-label">Outro</div><div class="option-desc">Me conte mais sobre</div></div>
-        <div class="option-check"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- STEP 5: DADOS -->
-  <div class="step" id="step5">
-    <span class="step-number">Passo 05</span>
-    <h2 class="step-question">Quase lá! Como te encontramos?</h2>
-    <p class="step-hint">Preencha para enviarmos seu orçamento.</p>
-    <div class="input-group">
-      <label class="input-label">Seu nome</label>
-      <input type="text" class="text-input" id="inputName" placeholder="Como gostaria de ser chamada?">
-    </div>
-    <div class="input-group">
-      <label class="input-label">WhatsApp</label>
-      <input type="tel" class="text-input" id="inputPhone" placeholder="(11) 99999-9999" oninput="maskPhone(this)">
-    </div>
-    <div class="input-group">
-      <label class="input-label">Data do evento (opcional)</label>
-      <input type="date" class="text-input" id="inputDate">
-    </div>
-    <div class="input-group">
-      <label class="input-label">Observações (opcional)</label>
-      <textarea class="text-input" id="inputNotes" placeholder="Detalhes, personalização, cores preferidas..."></textarea>
-    </div>
-  </div>
-
-  <!-- STEP 6: RESUMO -->
-  <div class="step" id="step6">
-    <div class="final-icon">✓</div>
-    <h2 class="final-title">Seu pedido está pronto!</h2>
-    <p class="final-subtitle">Confira o resumo e envie via WhatsApp<br>para finalizarmos juntas.</p>
-    <div class="summary-card">
-      <div class="summary-title">Resumo do Pedido</div>
-      <div class="summary-row">
-        <span class="summary-key">Fragrância</span>
-        <span class="summary-value" id="sumCandle">—</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-key">Tamanho</span>
-        <span class="summary-value" id="sumSize">—</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-key">Preço unit.</span>
-        <span class="summary-value" id="sumUnitPrice">—</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-key">Quantidade</span>
-        <span class="summary-value" id="sumQty">—</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-key">Ocasião</span>
-        <span class="summary-value" id="sumEvent">—</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-key">Nome</span>
-        <span class="summary-value" id="sumName">—</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-key">Data</span>
-        <span class="summary-value" id="sumDate">—</span>
-      </div>
-      <div class="summary-total">
-        <span class="summary-total-label">Total estimado</span>
-        <span class="summary-total-value" id="sumTotal">—</span>
-      </div>
-    </div>
-  </div>
-
+  <div class="step active" id="step1"></div>
+  <div class="step" id="step2"></div>
+  <div class="step" id="step3"></div>
+  <div class="step" id="step4"></div>
+  <div class="step" id="step5"></div>
+  <div class="step" id="step6"></div>
   <div class="nav-wrap" id="navWrap">
     <button class="btn btn-back" id="btnBack" onclick="prevStep()" style="display:none">Voltar</button>
     <button class="btn btn-next" id="btnNext" onclick="nextStep()" disabled>Continuar</button>
@@ -891,161 +208,116 @@
 </div>
 
 <script>
-  const SIZES = {
-    'Mini':   { dimension: '5 cm',  weight: '50g',  price: 29.90 },
-    'Média':  { dimension: '10 cm', weight: '120g', price: 59.90 },
-    'Grande': { dimension: '15 cm', weight: '200g', price: 89.90 }
-  };
+// ═══ MOTOR (não editar) ═══
+const C = CONFIG;
+const state = { step:1, totalSteps:6, produto:null, tamanho:null, preco:0, qty:1, ocasiao:null, name:'', phone:'', date:'', notes:'' };
+const stepLabels = ['Produto','Tamanho','Quantidade','Ocasião','Seus dados','Resumo'];
 
-  const state = {
-    step: 1, totalSteps: 6,
-    candle: null, size: null, sizePrice: 0,
-    qty: 1, event: null,
-    name: '', phone: '', date: '', notes: ''
-  };
+// Aplica cores como CSS vars
+(()=>{
+  const r = document.documentElement.style;
+  Object.entries(C.cores).forEach(([k,v])=> r.setProperty(`--c-${k}`,v));
+  document.getElementById('pageTitle').textContent = `${C.nomeMarca} — Monte seu Pedido`;
+  document.getElementById('brandName').textContent = C.nomeMarca;
+  document.getElementById('brandTagline').textContent = C.tagline;
+  document.querySelectorAll('.icon-accent').forEach(el=> el.style.color = C.cores.accent);
+})();
 
-  const stepLabels = ['Fragrância', 'Tamanho', 'Quantidade', 'Ocasião', 'Seus dados', 'Resumo'];
+function fmt(v){return 'R$ '+v.toFixed(2).replace('.',',')}
 
-  function fmt(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
-
-  function selectOption(el, field) {
-    el.parentElement.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
-    el.classList.add('selected');
-    state[field] = el.dataset.value;
-    updateNav();
-  }
-
-  function selectSize(el) {
-    document.querySelectorAll('.size-card').forEach(c => c.classList.remove('selected'));
-    el.classList.add('selected');
-    state.size = el.dataset.value;
-    state.sizePrice = parseFloat(el.dataset.price);
-    updateSubtotal();
-    updateNav();
-  }
-
-  function changeQty(delta) {
-    state.qty = Math.max(1, Math.min(500, state.qty + delta));
-    const d = document.getElementById('qtyDisplay');
-    d.textContent = state.qty;
-    d.style.transform = 'scale(1.1)';
-    setTimeout(() => d.style.transform = 'scale(1)', 150);
-    updateSubtotal();
-  }
-
-  function updateSubtotal() {
-    const el = document.getElementById('subtotalDisplay');
-    if (el) el.textContent = state.sizePrice > 0 ? fmt(state.sizePrice * state.qty) : 'R$ 0,00';
-  }
-
-  function maskPhone(input) {
-    let v = input.value.replace(/\D/g, '');
-    if (v.length > 11) v = v.slice(0, 11);
-    if (v.length > 7) v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
-    else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
-    else if (v.length > 0) v = `(${v}`;
-    input.value = v;
-  }
-
-  function canProceed() {
-    switch (state.step) {
-      case 1: return !!state.candle;
-      case 2: return !!state.size;
-      case 3: return true;
-      case 4: return !!state.event;
-      case 5: return state.name.trim().length > 0 && state.phone.replace(/\D/g, '').length >= 10;
-      case 6: return true;
-    }
-  }
-
-  function updateNav() {
-    const btnNext = document.getElementById('btnNext');
-    const btnBack = document.getElementById('btnBack');
-    btnNext.disabled = !canProceed();
-    btnBack.style.display = state.step === 1 ? 'none' : 'block';
-
-    if (state.step === 6) {
-      document.getElementById('navWrap').innerHTML = `
-        <button class="btn btn-back" onclick="prevStep()">Voltar</button>
-        <button class="btn btn-whatsapp" onclick="sendWhatsApp()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          Enviar pedido
-        </button>
-      `;
-    }
-
-    const pct = ((state.step) / state.totalSteps) * 100;
-    document.getElementById('progressFill').style.width = pct + '%';
-    document.getElementById('stepLabel').textContent = stepLabels[state.step - 1];
-    document.getElementById('stepCount').textContent = `${state.step} de ${state.totalSteps}`;
-  }
-
-  function showStep(n) {
-    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-    const t = document.getElementById('step' + n);
-    if (t) { t.classList.remove('active'); void t.offsetWidth; t.classList.add('active'); }
-    state.step = n;
-    if (n === 3) updateSubtotal();
-    if (n === 6) populateSummary();
-    updateNav();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function nextStep() {
-    if (!canProceed()) return;
-    if (state.step === 5) {
-      state.name = document.getElementById('inputName').value;
-      state.phone = document.getElementById('inputPhone').value;
-      state.date = document.getElementById('inputDate').value;
-      state.notes = document.getElementById('inputNotes').value;
-    }
-    if (state.step < state.totalSteps) showStep(state.step + 1);
-  }
-
-  function prevStep() { if (state.step > 1) showStep(state.step - 1); }
-
-  function populateSummary() {
-    const info = SIZES[state.size] || {};
-    const total = state.sizePrice * state.qty;
-    document.getElementById('sumCandle').textContent = state.candle || '—';
-    document.getElementById('sumSize').textContent = state.size ? `${state.size} — ${info.dimension} · ${info.weight}` : '—';
-    document.getElementById('sumUnitPrice').textContent = state.sizePrice > 0 ? fmt(state.sizePrice) : '—';
-    document.getElementById('sumQty').textContent = state.qty + (state.qty > 1 ? ' unidades' : ' unidade');
-    document.getElementById('sumEvent').textContent = state.event || '—';
-    document.getElementById('sumName').textContent = state.name || '—';
-    document.getElementById('sumDate').textContent = state.date ? new Date(state.date + 'T12:00').toLocaleDateString('pt-BR') : 'Não informada';
-    document.getElementById('sumTotal').textContent = fmt(total);
-  }
-
-  function sendWhatsApp() {
-    const phone = '5511971596568'; // ← TROCAR PELO NÚMERO DA ESSENZA
-    const info = SIZES[state.size] || {};
-    const total = state.sizePrice * state.qty;
-    let msg = `✨ *Novo Pedido — Essenza*\n\n`;
-    msg += `🕯 *Fragrância:* ${state.candle}\n`;
-    msg += `📏 *Tamanho:* ${state.size} (${info.dimension} · ${info.weight})\n`;
-    msg += `💰 *Preço unitário:* ${fmt(state.sizePrice)}\n`;
-    msg += `🔢 *Quantidade:* ${state.qty}\n`;
-    msg += `🎉 *Ocasião:* ${state.event}\n`;
-    msg += `👤 *Nome:* ${state.name}\n`;
-    msg += `📱 *WhatsApp:* ${state.phone}\n`;
-    if (state.date) msg += `📅 *Data do evento:* ${new Date(state.date + 'T12:00').toLocaleDateString('pt-BR')}\n`;
-    if (state.notes) msg += `📝 *Observações:* ${state.notes}\n`;
-    msg += `\n💎 *Total estimado: ${fmt(total)}*`;
-    msg += `\n\n_Pedido montado pelo link Essenza_`;
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
-  }
-
-  document.addEventListener('input', () => {
-    if (state.step === 5) {
-      state.name = document.getElementById('inputName').value;
-      state.phone = document.getElementById('inputPhone').value;
-      updateNav();
-    }
+// Render steps dinamicamente
+function renderSteps(){
+  // Step 1: Produtos
+  let h = `<span class="step-number">Passo 01</span><h2 class="step-question">${C.textos.stepProduto}</h2><p class="step-hint">${C.textos.hintProduto}</p><div class="options">`;
+  C.produtos.forEach(p=>{
+    h+=`<div class="option-card" data-value="${p.nome}" onclick="selectOption(this,'produto')"><div class="option-icon"><span>${p.icon}</span></div><div class="option-info"><div class="option-label">${p.nome}</div><div class="option-desc">${p.desc}</div></div><div class="option-check"></div></div>`;
   });
+  h+='</div>';
+  document.getElementById('step1').innerHTML=h;
 
-  updateNav();
+  // Step 2: Tamanhos
+  h=`<span class="step-number">Passo 02</span><h2 class="step-question">${C.textos.stepTamanho}</h2><p class="step-hint">${C.textos.hintTamanho}</p><div class="size-grid">`;
+  C.tamanhos.forEach(t=>{
+    h+=`<div class="size-card" data-value="${t.nome}" data-price="${t.preco}" onclick="selectSize(this)">${t.badge?`<div class="size-badge">${t.badge}</div>`:''}<div class="size-candle"><div class="size-candle-bar" style="height:${t.barHeight}px"></div></div><div class="size-name">${t.nome}</div><div class="size-dimension">${t.dimensao}</div><div class="size-weight">${t.peso}</div><div class="size-price">${fmt(t.preco)}</div></div>`;
+  });
+  h+='</div>';
+  document.getElementById('step2').innerHTML=h;
+
+  // Step 3: Quantidade
+  document.getElementById('step3').innerHTML=`<span class="step-number">Passo 03</span><h2 class="step-question">${C.textos.stepQtd}</h2><p class="step-hint">${C.textos.hintQtd}</p><div class="qty-selector"><button class="qty-btn" onclick="changeQty(-1)">−</button><div><div class="qty-display" id="qtyDisplay">1</div><span class="qty-unit">unidades</span></div><button class="qty-btn" onclick="changeQty(1)">+</button></div><div class="subtotal-bar"><span class="subtotal-label">Subtotal estimado</span><span class="subtotal-value" id="subtotalDisplay">R$ 0,00</span></div>`;
+
+  // Step 4: Ocasiões
+  h=`<span class="step-number">Passo 04</span><h2 class="step-question">${C.textos.stepOcasiao}</h2><p class="step-hint">${C.textos.hintOcasiao}</p><div class="options">`;
+  C.ocasioes.forEach(o=>{
+    h+=`<div class="option-card" data-value="${o.nome}" onclick="selectOption(this,'ocasiao')"><div class="option-icon"><span>${o.icon}</span></div><div class="option-info"><div class="option-label">${o.nome}</div><div class="option-desc">${o.desc}</div></div><div class="option-check"></div></div>`;
+  });
+  h+='</div>';
+  document.getElementById('step4').innerHTML=h;
+
+  // Step 5: Dados
+  document.getElementById('step5').innerHTML=`<span class="step-number">Passo 05</span><h2 class="step-question">${C.textos.stepDados}</h2><p class="step-hint">${C.textos.hintDados}</p><div class="input-group"><label class="input-label">Seu nome</label><input type="text" class="text-input" id="inputName" placeholder="Como gostaria de ser chamada?"></div><div class="input-group"><label class="input-label">WhatsApp</label><input type="tel" class="text-input" id="inputPhone" placeholder="(11) 99999-9999" oninput="maskPhone(this)"></div><div class="input-group"><label class="input-label">Data do evento (opcional)</label><input type="date" class="text-input" id="inputDate"></div><div class="input-group"><label class="input-label">Observações (opcional)</label><textarea class="text-input" id="inputNotes" placeholder="Detalhes, personalização, cores preferidas..."></textarea></div>`;
+
+  // Step 6: Resumo
+  document.getElementById('step6').innerHTML=`<div class="final-icon">✓</div><h2 class="final-title">${C.textos.finalTitulo}</h2><p class="final-subtitle">${C.textos.finalSubtitulo}</p><div class="summary-card"><div class="summary-title">Resumo do Pedido</div><div class="summary-row"><span class="summary-key">Produto</span><span class="summary-value" id="sumProduto">—</span></div><div class="summary-row"><span class="summary-key">Tamanho</span><span class="summary-value" id="sumTamanho">—</span></div><div class="summary-row"><span class="summary-key">Preço unit.</span><span class="summary-value" id="sumPreco">—</span></div><div class="summary-row"><span class="summary-key">Quantidade</span><span class="summary-value" id="sumQty">—</span></div><div class="summary-row"><span class="summary-key">Ocasião</span><span class="summary-value" id="sumOcasiao">—</span></div><div class="summary-row"><span class="summary-key">Nome</span><span class="summary-value" id="sumNome">—</span></div><div class="summary-row"><span class="summary-key">Data</span><span class="summary-value" id="sumData">—</span></div><div class="summary-total"><span class="summary-total-label">Total estimado</span><span class="summary-total-value" id="sumTotal">—</span></div></div>`;
+}
+
+function selectOption(el,field){el.parentElement.querySelectorAll('.option-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');state[field]=el.dataset.value;updateNav()}
+function selectSize(el){document.querySelectorAll('.size-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');state.tamanho=el.dataset.value;state.preco=parseFloat(el.dataset.price);updateSubtotal();updateNav()}
+function changeQty(d){state.qty=Math.max(1,Math.min(500,state.qty+d));const e=document.getElementById('qtyDisplay');e.textContent=state.qty;e.style.transform='scale(1.1)';setTimeout(()=>e.style.transform='scale(1)',150);updateSubtotal()}
+function updateSubtotal(){const e=document.getElementById('subtotalDisplay');if(e)e.textContent=state.preco>0?fmt(state.preco*state.qty):'R$ 0,00'}
+function maskPhone(i){let v=i.value.replace(/\D/g,'');if(v.length>11)v=v.slice(0,11);if(v.length>7)v=`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;else if(v.length>2)v=`(${v.slice(0,2)}) ${v.slice(2)}`;else if(v.length>0)v=`(${v}`;i.value=v}
+function canProceed(){switch(state.step){case 1:return!!state.produto;case 2:return!!state.tamanho;case 3:return true;case 4:return!!state.ocasiao;case 5:return state.name.trim().length>0&&state.phone.replace(/\D/g,'').length>=10;case 6:return true}}
+
+function updateNav(){
+  document.getElementById('btnNext').disabled=!canProceed();
+  document.getElementById('btnBack').style.display=state.step===1?'none':'block';
+  if(state.step===6){
+    document.getElementById('navWrap').innerHTML=`<button class="btn btn-back" onclick="prevStep()">Voltar</button><button class="btn btn-whatsapp" onclick="sendWhatsApp()"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Enviar pedido</button>`;
+  }
+  document.getElementById('progressFill').style.width=((state.step)/state.totalSteps*100)+'%';
+  document.getElementById('stepLabel').textContent=stepLabels[state.step-1];
+  document.getElementById('stepCount').textContent=`${state.step} de ${state.totalSteps}`;
+}
+
+function showStep(n){document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));const t=document.getElementById('step'+n);if(t){t.classList.remove('active');void t.offsetWidth;t.classList.add('active')}state.step=n;if(n===3)updateSubtotal();if(n===6)populateSummary();updateNav();window.scrollTo({top:0,behavior:'smooth'})}
+function nextStep(){if(!canProceed())return;if(state.step===5){state.name=document.getElementById('inputName').value;state.phone=document.getElementById('inputPhone').value;state.date=document.getElementById('inputDate').value;state.notes=document.getElementById('inputNotes').value}if(state.step<state.totalSteps)showStep(state.step+1)}
+function prevStep(){if(state.step>1)showStep(state.step-1)}
+
+function populateSummary(){
+  const t=C.tamanhos.find(x=>x.nome===state.tamanho)||{};
+  const total=state.preco*state.qty;
+  document.getElementById('sumProduto').textContent=state.produto||'—';
+  document.getElementById('sumTamanho').textContent=state.tamanho?`${state.tamanho} — ${t.dimensao} · ${t.peso}`:'—';
+  document.getElementById('sumPreco').textContent=state.preco>0?fmt(state.preco):'—';
+  document.getElementById('sumQty').textContent=state.qty+(state.qty>1?' unidades':' unidade');
+  document.getElementById('sumOcasiao').textContent=state.ocasiao||'—';
+  document.getElementById('sumNome').textContent=state.name||'—';
+  document.getElementById('sumData').textContent=state.date?new Date(state.date+'T12:00').toLocaleDateString('pt-BR'):'Não informada';
+  document.getElementById('sumTotal').textContent=fmt(total);
+}
+
+function sendWhatsApp(){
+  const t=C.tamanhos.find(x=>x.nome===state.tamanho)||{};
+  const total=state.preco*state.qty;
+  let msg=`✨ *Novo Pedido — ${C.nomeMarca}*\n\n`;
+  msg+=`🛍 *Produto:* ${state.produto}\n`;
+  msg+=`📏 *Tamanho:* ${state.tamanho} (${t.dimensao} · ${t.peso})\n`;
+  msg+=`💰 *Preço unit.:* ${fmt(state.preco)}\n`;
+  msg+=`🔢 *Quantidade:* ${state.qty}\n`;
+  msg+=`🎉 *Ocasião:* ${state.ocasiao}\n`;
+  msg+=`👤 *Nome:* ${state.name}\n`;
+  msg+=`📱 *WhatsApp:* ${state.phone}\n`;
+  if(state.date)msg+=`📅 *Data:* ${new Date(state.date+'T12:00').toLocaleDateString('pt-BR')}\n`;
+  if(state.notes)msg+=`📝 *Obs:* ${state.notes}\n`;
+  msg+=`\n💎 *Total estimado: ${fmt(total)}*`;
+  msg+=`\n\n_Pedido montado via ${C.nomeMarca}_`;
+  window.open(`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+document.addEventListener('input',()=>{if(state.step===5){state.name=document.getElementById('inputName').value;state.phone=document.getElementById('inputPhone').value;updateNav()}});
+
+renderSteps();
+updateNav();
 </script>
-
 </body>
 </html>
